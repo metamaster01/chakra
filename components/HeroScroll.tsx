@@ -1812,7 +1812,7 @@ import { motion } from 'framer-motion'
 
 export function MobileHero() {
   return (
-    <section className="block lg:hidden relative min-h-[240vh] bg-gradient-to-br from-purple-900 via-purple-800 to-purple-900 flex flex-col items-center text-center text-white px-6 py-12 overflow-hidden">
+    <section className="block lg:hidden relative min-h-[240vh] bg-gradient-to-br from-purple-950 via-purple-950 to-purple-950 flex flex-col items-center text-center text-white px-6 py-12 overflow-hidden">
       {/*  Chakra continuously rotating behind girl */}
       <motion.div
         className="absolute top-[4%] left-1/2 -translate-x-1/2 flex items-center justify-center w-[380px] h-[380px] z-0"

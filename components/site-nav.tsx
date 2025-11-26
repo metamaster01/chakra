@@ -202,7 +202,7 @@ export function SiteNav() {
       <motion.header 
         className={`fixed top-0 left-0 right-0 z-50 w-full transition-all duration-300 ${
           isScrolled 
-            ? "bg-[#3b255f]/95 backdrop-blur-md shadow-lg shadow-purple-900/20" 
+            ? "bg-purple-950 backdrop-blur-md shadow-lg shadow-purple-900/20" 
             : "bg-[#3b255f]"
         }`}
         initial={{ y: -100 }}
@@ -211,7 +211,7 @@ export function SiteNav() {
       >
         {/* Decorative top border with gradient */}
         <motion.div 
-          className="h-1 bg-gradient-to-r from-purple-400 via-amber-200 to-purple-400"
+          className="h- from-purple-400 via-amber-200 to-purple-400"
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
           transition={{ duration: 1, delay: 0.3 }}
