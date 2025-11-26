@@ -22,7 +22,7 @@ const { data: { user } } = await supabase.auth.getUser()
     .order('created_at', { ascending: false });
 
   const { data: bookings } = await supabase
-    .from('bookings')
+    .from('service_bookings')
     .select('id, status, start_time, end_time, service_id, services(name)')
     .order('start_time', { ascending: false });
 
