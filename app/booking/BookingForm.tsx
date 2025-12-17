@@ -1,9 +1,10 @@
-'use client';
+"use client";
 
-import { useEffect, useMemo, useState } from 'react';
-import { createServerAnon } from '@/lib/supabase-anon';
-import Image from 'next/image';
-import Link from 'next/link';
+import { useEffect, useMemo, useState } from "react";
+// import { createServerAnon } from '@/lib/supabase-anon';
+import { createClient } from "@/lib/supabase-browser";
+import Image from "next/image";
+import Link from "next/link";
 
 type ServiceRow = {
   id: number;
@@ -13,8 +14,8 @@ type ServiceRow = {
 };
 
 function toPublicUrl(path?: string | null) {
-  if (!path) return '/placeholder.jpg';
-  if (path.startsWith('http')) return path;
+  if (!path) return "/placeholder.jpg";
+  if (path.startsWith("http")) return path;
   // storage bucket assumed "services"
   return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/service-images/${path}`;
 }
@@ -24,38 +25,50 @@ type Props = {
 };
 
 export default function BookingForm({ initialServiceSlug }: Props) {
-  const supabase = useMemo(() => createServerAnon(), []);
+  const supabase = useMemo(() => createClient(), []);
   const [services, setServices] = useState<ServiceRow[]>([]);
   const [selected, setSelected] = useState<ServiceRow | null>(null);
 
   // form fields
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [address, setAddress] = useState(''); // free text -> will be saved in JSON
-  const [date, setDate] = useState('');       // YYYY-MM-DD
-  const [time, setTime] = useState('');       // HH:MM
-  const [location, setLocation] = useState<'center'>('center');
-  const [note, setNote] = useState('');
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [address, setAddress] = useState(""); // free text -> will be saved in JSON
+  const [date, setDate] = useState(""); // YYYY-MM-DD
+  const [time, setTime] = useState(""); // HH:MM
+  const [location, setLocation] = useState<"center">("center");
+  const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase.auth.getUser();
+      const u = data?.user;
+      if (u?.email && !email) setEmail(u.email);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // fetch all services (for dropdown / preselect)
   useEffect(() => {
     (async () => {
       const { data } = await supabase
-        .from('services')
-        .select('id, slug, title, image_path, is_active')
-        .eq('is_active', true)
-        .order('created_at', { ascending: true });
+        .from("services")
+        .select("id, slug, title, image_path, is_active")
+        .eq("is_active", true)
+        .order("created_at", { ascending: true });
 
       const rows = (data ?? []).map((r: any) => ({
-        id: r.id, slug: r.slug, title: r.title, image_path: r.image_path
+        id: r.id,
+        slug: r.slug,
+        title: r.title,
+        image_path: r.image_path,
       })) as ServiceRow[];
 
       setServices(rows);
 
       if (initialServiceSlug) {
-        const found = rows.find(s => s.slug === initialServiceSlug) || null;
+        const found = rows.find((s) => s.slug === initialServiceSlug) || null;
         setSelected(found);
       }
     })();
@@ -68,20 +81,45 @@ export default function BookingForm({ initialServiceSlug }: Props) {
     setSubmitting(true);
 
     try {
+      const { data: ures, error: uErr } = await supabase.auth.getUser();
+      if (uErr) throw uErr;
+
+      const userId = ures?.user?.id ?? null;
+      const authEmail = ures?.user?.email ?? null;
+
+      // Prefer: typed email -> auth email -> null
+      const finalEmail = (email?.trim() || authEmail || null) as string | null;
+
+      if (!userId && !finalEmail) {
+        alert("Please enter your email so we can share booking updates.");
+        setSubmitting(false);
+        return;
+      }
+
       const payload: any = {
         service_id: selected ? selected.id : null,
-        other_therapy: selected ? null : null, // if you later allow typing a custom therapy
-        contact_name: name,
-        contact_email: email || null,
-        address: { line1: address },
+        other_therapy: selected ? null : null,
+
+        // ✅ new: link booking to logged in user (nullable for guests)
+        user_id: userId,
+
+        contact_name: name.trim(),
+        contact_email: finalEmail,
+
+        // save as jsonb (your schema)
+        address: address?.trim() ? { line1: address.trim() } : null,
+
         preferred_date: date || null,
         preferred_time: time || null,
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+
         preferred_location: location,
-        notes: note || null,
+        notes: note?.trim() || null,
       };
 
-      const { error } = await supabase.from('service_bookings').insert([payload]);
+      const { error } = await supabase
+        .from("service_bookings")
+        .insert([payload]);
       if (error) throw error;
 
       setDone(true);
@@ -98,19 +136,25 @@ export default function BookingForm({ initialServiceSlug }: Props) {
     <div className="grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-10">
       {/* Left info column (address & note as per your design) */}
       <aside className="md:col-span-2">
-        <h2 className="text-2xl md:text-3xl font-semibold text-purple-900">Book Your Chakra Healing Session</h2>
+        <h2 className="text-2xl md:text-3xl font-semibold text-purple-900">
+          Book Your Chakra Healing Session
+        </h2>
         <p className="mt-2 text-purple-900/70 text-sm md:text-base">
-          Rebalance your mind, body, and spirit — one session at a time. Select your therapy,
-          share your details, and we’ll prepare your peaceful space.
+          Rebalance your mind, body, and spirit — one session at a time. Select
+          your therapy, share your details, and we’ll prepare your peaceful
+          space.
         </p>
 
         <div className="mt-8 space-y-6 text-sm md:text-base text-purple-900">
           <div>
             <div className="font-semibold">Address</div>
-            <div className="text-purple-900/80">Hong Kong Bazaar, Sector 57, Gurgaon</div>
-            {location === 'center' && (
+            <div className="text-purple-900/80">
+              Hong Kong Bazaar, Sector 57, Gurgaon
+            </div>
+            {location === "center" && (
               <p className="mt-1 text-[12px] text-purple-900/60">
-                Note: You have to be physically present at this location for therapy.
+                Note: You have to be physically present at this location for
+                therapy.
               </p>
             )}
           </div>
@@ -126,9 +170,24 @@ export default function BookingForm({ initialServiceSlug }: Props) {
           </div>
 
           <div className="flex gap-4">
-            <Link href="https://instagram.com" className="text-purple-700 hover:underline">Instagram</Link>
-            <Link href="https://twitter.com" className="text-purple-700 hover:underline">Twitter</Link>
-            <Link href="https://facebook.com" className="text-purple-700 hover:underline">Facebook</Link>
+            <Link
+              href="https://instagram.com"
+              className="text-purple-700 hover:underline"
+            >
+              Instagram
+            </Link>
+            <Link
+              href="https://twitter.com"
+              className="text-purple-700 hover:underline"
+            >
+              Twitter
+            </Link>
+            <Link
+              href="https://facebook.com"
+              className="text-purple-700 hover:underline"
+            >
+              Facebook
+            </Link>
           </div>
         </div>
       </aside>
@@ -138,7 +197,9 @@ export default function BookingForm({ initialServiceSlug }: Props) {
         <form onSubmit={onSubmit} className="space-y-4">
           {/* Selected therapy (pre-filled if coming from service) */}
           <div className="rounded-2xl border border-purple-900/10 p-4">
-            <label className="block text-sm font-medium text-purple-900 mb-2">Select Therapy Type</label>
+            <label className="block text-sm font-medium text-purple-900 mb-2">
+              Select Therapy Type
+            </label>
 
             {/* visible selected capsule */}
             <div className="flex items-center gap-3">
@@ -152,7 +213,9 @@ export default function BookingForm({ initialServiceSlug }: Props) {
                       className="object-cover"
                     />
                   </div>
-                  <div className="font-medium text-purple-900">{selected.title}</div>
+                  <div className="font-medium text-purple-900">
+                    {selected.title}
+                  </div>
                   <button
                     type="button"
                     className="ml-auto text-sm text-purple-700 hover:underline"
@@ -162,7 +225,9 @@ export default function BookingForm({ initialServiceSlug }: Props) {
                   </button>
                 </>
               ) : (
-                <div className="text-sm text-purple-900/70">No therapy pre-selected</div>
+                <div className="text-sm text-purple-900/70">
+                  No therapy pre-selected
+                </div>
               )}
             </div>
 
@@ -172,32 +237,49 @@ export default function BookingForm({ initialServiceSlug }: Props) {
                 type="button"
                 onClick={(e) => {
                   e.preventDefault();
-                  const el = document.getElementById('svc-list');
-                  if (el) el.classList.toggle('hidden');
+                  const el = document.getElementById("svc-list");
+                  if (el) el.classList.toggle("hidden");
                 }}
                 className="inline-flex items-center rounded-xl border border-purple-900/10 px-3 py-2 text-sm text-purple-900/80 hover:bg-purple-50"
               >
-                {selected ? 'Choose a different therapy' : 'Choose a therapy'}
-                <svg className="w-4 h-4 ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path strokeWidth="2" d="M19 9l-7 7-7-7"/></svg>
+                {selected ? "Choose a different therapy" : "Choose a therapy"}
+                <svg
+                  className="w-4 h-4 ml-2"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                >
+                  <path strokeWidth="2" d="M19 9l-7 7-7-7" />
+                </svg>
               </button>
 
-              <div id="svc-list" className="hidden mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div
+                id="svc-list"
+                className="hidden mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3"
+              >
                 {services.map((s) => (
                   <button
                     key={s.id}
                     type="button"
                     onClick={() => {
                       setSelected(s);
-                      const el = document.getElementById('svc-list');
-                      if (el) el.classList.add('hidden');
+                      const el = document.getElementById("svc-list");
+                      if (el) el.classList.add("hidden");
                     }}
                     className="flex items-center gap-3 rounded-xl border border-purple-900/10 p-2 hover:bg-purple-50"
                   >
                     <div className="relative w-10 h-10 overflow-hidden rounded-lg shrink-0">
-                      <Image src={toPublicUrl(s.image_path)} alt={s.title} fill className="object-cover" />
+                      <Image
+                        src={toPublicUrl(s.image_path)}
+                        alt={s.title}
+                        fill
+                        className="object-cover"
+                      />
                     </div>
                     <div className="text-left">
-                      <div className="text-sm font-medium text-purple-900">{s.title}</div>
+                      <div className="text-sm font-medium text-purple-900">
+                        {s.title}
+                      </div>
                     </div>
                   </button>
                 ))}
@@ -208,19 +290,25 @@ export default function BookingForm({ initialServiceSlug }: Props) {
           {/* Contact fields */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-purple-900 mb-1">Name</label>
+              <label className="block text-sm font-medium text-purple-900 mb-1">
+                Name
+              </label>
               <input
-                value={name} onChange={(e) => setName(e.target.value)}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
                 className="w-full rounded-xl border border-purple-900/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-purple-900 mb-1">Email</label>
+              <label className="block text-sm font-medium text-purple-900 mb-1">
+                Email
+              </label>
               <input
                 type="email"
-                value={email} onChange={(e) => setEmail(e.target.value)}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 className="w-full rounded-xl border border-purple-900/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400"
                 placeholder="you@example.com"
               />
@@ -228,9 +316,12 @@ export default function BookingForm({ initialServiceSlug }: Props) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-purple-900 mb-1">Address</label>
+            <label className="block text-sm font-medium text-purple-900 mb-1">
+              Address
+            </label>
             <textarea
-              value={address} onChange={(e) => setAddress(e.target.value)}
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
               className="w-full rounded-xl border border-purple-900/10 px-3 py-2 min-h-[80px] focus:outline-none focus:ring-2 focus:ring-purple-400"
               placeholder="House / Street, City, State, Postal code"
             />
@@ -239,18 +330,24 @@ export default function BookingForm({ initialServiceSlug }: Props) {
           {/* Date & Time */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-purple-900 mb-1">Preferred Date</label>
+              <label className="block text-sm font-medium text-purple-900 mb-1">
+                Preferred Date
+              </label>
               <input
                 type="date"
-                value={date} onChange={(e) => setDate(e.target.value)}
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
                 className="w-full rounded-xl border border-purple-900/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-purple-900 mb-1">Preferred Time</label>
+              <label className="block text-sm font-medium text-purple-900 mb-1">
+                Preferred Time
+              </label>
               <input
                 type="time"
-                value={time} onChange={(e) => setTime(e.target.value)}
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
                 className="w-full rounded-xl border border-purple-900/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400"
               />
             </div>
@@ -258,26 +355,34 @@ export default function BookingForm({ initialServiceSlug }: Props) {
 
           {/* Location selector (for now: one option) */}
           <div>
-            <label className="block text-sm font-medium text-purple-900 mb-1">Preferred Location</label>
+            <label className="block text-sm font-medium text-purple-900 mb-1">
+              Preferred Location
+            </label>
             <select
               value={location}
               onChange={(e) => setLocation(e.target.value as any)}
               className="w-full rounded-xl border border-purple-900/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400"
             >
-              <option value="center">Center – Hong Kong Bazaar, Sector 57, Gurgaon</option>
+              <option value="center">
+                Center – Hong Kong Bazaar, Sector 57, Gurgaon
+              </option>
             </select>
-            {location === 'center' && (
+            {location === "center" && (
               <p className="mt-1 text-[12px] text-purple-900/60">
-                Note: You have to be physically present at this location for therapy.
+                Note: You have to be physically present at this location for
+                therapy.
               </p>
             )}
           </div>
 
           {/* Special request */}
           <div>
-            <label className="block text-sm font-medium text-purple-900 mb-1">Special Request</label>
+            <label className="block text-sm font-medium text-purple-900 mb-1">
+              Special Request
+            </label>
             <textarea
-              value={note} onChange={(e) => setNote(e.target.value)}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
               className="w-full rounded-xl border border-purple-900/10 px-3 py-2 min-h-[110px] focus:outline-none focus:ring-2 focus:ring-purple-400"
               placeholder="Anything we should know before your session?"
             />
@@ -290,12 +395,13 @@ export default function BookingForm({ initialServiceSlug }: Props) {
                        bg-gradient-to-r from-purple-900 to-purple-700 hover:opacity-95
                        focus:outline-none focus:ring-2 focus:ring-purple-400 disabled:opacity-60"
           >
-            {submitting ? 'Booking...' : 'Book now'}
+            {submitting ? "Booking..." : "Book now"}
           </button>
 
           {/* note area */}
           <p className="text-xs text-purple-900/60">
-            We’ll confirm your session via call or message within 24 hours. Pay securely online or at our center.
+            We’ll confirm your session via call or message within 24 hours. Pay
+            securely online or at our center.
           </p>
         </form>
       </section>
@@ -306,12 +412,22 @@ export default function BookingForm({ initialServiceSlug }: Props) {
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
             <div className="flex items-center gap-3">
               <div className="grid place-items-center w-10 h-10 rounded-full bg-green-100 text-green-700">
-                <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor"><path strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
+                <svg
+                  viewBox="0 0 24 24"
+                  className="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                >
+                  <path strokeWidth="2" d="M5 13l4 4L19 7" />
+                </svg>
               </div>
-              <h3 className="text-lg font-semibold text-purple-900">You’re all set!</h3>
+              <h3 className="text-lg font-semibold text-purple-900">
+                You’re all set!
+              </h3>
             </div>
             <p className="mt-3 text-sm text-purple-900/70">
-              Thank you for your booking. Our team will contact you shortly to confirm your session.
+              Thank you for your booking. Our team will contact you shortly to
+              confirm your session.
             </p>
 
             <div className="mt-5 grid grid-cols-2 gap-3">

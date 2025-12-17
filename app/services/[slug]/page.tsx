@@ -215,7 +215,7 @@ type Benefit = { label: string; sort_order: number | null };
 export default async function ServiceDetailPage({
   params,
 }: { params: { slug: string } }) {
-  const supabase = createServerAnon();
+  const supabase = await createServerAnon();
 
   // main service
   const { data: svc, error } = await supabase
