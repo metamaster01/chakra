@@ -32,6 +32,7 @@ export default function BookingForm({ initialServiceSlug }: Props) {
   // form fields
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [address, setAddress] = useState(""); // free text -> will be saved in JSON
   const [date, setDate] = useState(""); // YYYY-MM-DD
   const [time, setTime] = useState(""); // HH:MM
@@ -86,12 +87,14 @@ export default function BookingForm({ initialServiceSlug }: Props) {
 
       const userId = ures?.user?.id ?? null;
       const authEmail = ures?.user?.email ?? null;
+      const authPhone = ures?.user?.phone ?? null;
 
       // Prefer: typed email -> auth email -> null
       const finalEmail = (email?.trim() || authEmail || null) as string | null;
+      const finalPhone = (phone?.trim() || authPhone || null) as string | null;
 
-      if (!userId && !finalEmail) {
-        alert("Please enter your email so we can share booking updates.");
+      if (!userId && !finalEmail && !finalPhone) {
+        alert("Please enter your email or phone so we can share booking updates.");
         setSubmitting(false);
         return;
       }
@@ -105,6 +108,8 @@ export default function BookingForm({ initialServiceSlug }: Props) {
 
         contact_name: name.trim(),
         contact_email: finalEmail,
+        contact_phone: finalPhone,
+        
 
         // save as jsonb (your schema)
         address: address?.trim() ? { line1: address.trim() } : null,
@@ -314,6 +319,18 @@ export default function BookingForm({ initialServiceSlug }: Props) {
               />
             </div>
           </div>
+          <div>
+              <label className="block text-sm font-medium text-purple-900 mb-1">
+                Phome Number
+              </label>
+              <input
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="w-full rounded-xl border border-purple-900/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400"
+                placeholder="+91 xxxxx xxxxx"
+              />
+            </div>
 
           <div>
             <label className="block text-sm font-medium text-purple-900 mb-1">

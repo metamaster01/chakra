@@ -4,12 +4,13 @@ export const revalidate = false;
 
 import BookingForm from './BookingForm';
 
-export default function BookingPage({
+export default async function BookingPage({
   searchParams,
 }: {
-  searchParams: { service?: string }
+  searchParams: Promise<{ service?: string }>
 }) {
-  const initialServiceSlug = searchParams?.service || null;
+  const params = await searchParams;
+  const initialServiceSlug = params?.service || null;
 
   return (
     <div className="min-h-screen bg-white">
