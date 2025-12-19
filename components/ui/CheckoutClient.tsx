@@ -1,8 +1,13 @@
 'use client'
+// export const dynamic = 'force-dynamic'
+// export const revalidate = 15
+
 import { useMemo, useState } from 'react'
 import { inr } from '@/lib/money'
 import { createClient } from '@/lib/supabase-browser'
 import { saveCheckout , markPaid } from '@/app/checkout/[id]/actions'
+// import { Router } from 'next/router'
+import { useRouter } from "next/navigation";
 
 type Order = {
   id: number; total_paise: number; payment_status: string;
@@ -34,11 +39,12 @@ export default function CheckoutClient({ order, items }: { order: Order; items: 
   const [method, setMethod] = useState<'razorpay'|'cod'>('razorpay')
   const [saving, setSaving] = useState(false)
   const [thanks, setThanks] = useState(false)
-
+  
   const shipFee = useMemo(() => ship==='standard'? 0 : ship==='fast'? 9900 : 14900, [ship]) // in paisa
   const subtotal = useMemo(() => items.reduce((s,i)=>s+i.unit_price_paise*i.quantity,0), [items])
   const grand = subtotal + shipFee
-
+  const router = useRouter();
+  
 async function saveDraft() {
   setSaving(true)
   const res = await saveCheckout({
@@ -79,6 +85,10 @@ async function pay() {
   }).then(r => r.json())
 
   if (!res?.razorpay_order_id || !res?.key) { alert('Payment init failed'); return }
+
+
+  router.refresh();
+  
 
   const options = {
     key: res.key,

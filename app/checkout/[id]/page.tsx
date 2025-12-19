@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 
 import { redirect } from 'next/navigation'
 import { createServer } from '@/lib/supabase-server'
+import { repriceDraftOrder } from './actions'
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -15,6 +16,10 @@ export default async function CheckoutPage({ params }: Props) {
   if (!user) {
     redirect(`/login?next=${encodeURIComponent(`/checkout/${id}`)}`)
   }
+
+
+  await repriceDraftOrder(orderId);
+
 
   // Owner-scoped read (RLS enforces this too)
   const { data: order, error: oErr } = await supabase

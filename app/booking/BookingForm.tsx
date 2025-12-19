@@ -6,11 +6,36 @@ import { createClient } from "@/lib/supabase-browser";
 import Image from "next/image";
 import Link from "next/link";
 
+declare global {
+  interface Window {
+    Razorpay?: any;
+  }
+}
+
+const inr = (paise: number) =>
+  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(
+    (paise || 0) / 100
+  );
+
+async function loadRazorpayScript() {
+  if (typeof window === "undefined") return false;
+  if (window.Razorpay) return true;
+
+  return await new Promise<boolean>((resolve) => {
+    const s = document.createElement("script");
+    s.src = "https://checkout.razorpay.com/v1/checkout.js";
+    s.onload = () => resolve(true);
+    s.onerror = () => resolve(false);
+    document.body.appendChild(s);
+  });
+}
+
 type ServiceRow = {
   id: number;
   slug: string;
   title: string;
   image_path: string | null;
+  price_paise?: number | null;
 };
 
 function toPublicUrl(path?: string | null) {
@@ -41,6 +66,9 @@ export default function BookingForm({ initialServiceSlug }: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
 
+  const [bookingId, setBookingId] = useState<number | null>(null);
+  const [payError, setPayError] = useState<string | null>(null);
+
   useEffect(() => {
     (async () => {
       const { data } = await supabase.auth.getUser();
@@ -55,7 +83,7 @@ export default function BookingForm({ initialServiceSlug }: Props) {
     (async () => {
       const { data } = await supabase
         .from("services")
-        .select("id, slug, title, image_path, is_active")
+        .select("id, slug, title, image_path, is_active, price_paise")
         .eq("is_active", true)
         .order("created_at", { ascending: true });
 
@@ -64,6 +92,7 @@ export default function BookingForm({ initialServiceSlug }: Props) {
         slug: r.slug,
         title: r.title,
         image_path: r.image_path,
+        price_paise: r.price_paise ?? 0,
       })) as ServiceRow[];
 
       setServices(rows);
@@ -76,63 +105,201 @@ export default function BookingForm({ initialServiceSlug }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialServiceSlug]);
 
+  // const onSubmit = async (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   if (submitting) return;
+  //   setSubmitting(true);
+
+  //   try {
+  //     const { data: ures, error: uErr } = await supabase.auth.getUser();
+  //     if (uErr) throw uErr;
+
+  //     const userId = ures?.user?.id ?? null;
+  //     const authEmail = ures?.user?.email ?? null;
+  //     const authPhone = ures?.user?.phone ?? null;
+
+  //     // Prefer: typed email -> auth email -> null
+  //     const finalEmail = (email?.trim() || authEmail || null) as string | null;
+  //     const finalPhone = (phone?.trim() || authPhone || null) as string | null;
+
+  //     if (!userId && !finalEmail && !finalPhone) {
+  //       alert("Please enter your email or phone so we can share booking updates.");
+  //       setSubmitting(false);
+  //       return;
+  //     }
+
+  //     const payload: any = {
+  //       service_id: selected ? selected.id : null,
+  //       other_therapy: selected ? null : null,
+
+  //       // ✅ new: link booking to logged in user (nullable for guests)
+  //       user_id: userId,
+
+  //       contact_name: name.trim(),
+  //       contact_email: finalEmail,
+  //       contact_phone: finalPhone,
+
+  //       // save as jsonb (your schema)
+  //       address: address?.trim() ? { line1: address.trim() } : null,
+
+  //       preferred_date: date || null,
+  //       preferred_time: time || null,
+  //       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+
+  //       preferred_location: location,
+  //       notes: note?.trim() || null,
+  //     };
+
+  //     const { error } = await supabase
+  //       .from("service_bookings")
+  //       .insert([payload]);
+  //     if (error) throw error;
+
+  //     setDone(true);
+  //     // optionally reset fields
+  //     // setName(''); setEmail(''); setAddress(''); setDate(''); setTime(''); setNote('');
+  //   } catch (err: any) {
+  //     alert(`Failed to submit booking: ${err.message || err}`);
+  //   } finally {
+  //     setSubmitting(false);
+  //   }
+  // };
+
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
     setSubmitting(true);
+    setPayError(null);
 
     try {
+      if (!selected) {
+        setSubmitting(false);
+        alert("Please select a therapy.");
+        return;
+      }
+
+      // Ensure Razorpay script
+      const ok = await loadRazorpayScript();
+      if (!ok)
+        throw new Error("Razorpay SDK failed to load. Please try again.");
+
+      // auth (optional)
       const { data: ures, error: uErr } = await supabase.auth.getUser();
       if (uErr) throw uErr;
 
       const userId = ures?.user?.id ?? null;
       const authEmail = ures?.user?.email ?? null;
-      const authPhone = ures?.user?.phone ?? null;
+      const authPhone = (ures?.user as any)?.phone ?? null;
 
-      // Prefer: typed email -> auth email -> null
       const finalEmail = (email?.trim() || authEmail || null) as string | null;
       const finalPhone = (phone?.trim() || authPhone || null) as string | null;
 
       if (!userId && !finalEmail && !finalPhone) {
-        alert("Please enter your email or phone so we can share booking updates.");
+        alert(
+          "Please enter your email or phone so we can share booking updates."
+        );
         setSubmitting(false);
         return;
       }
 
+      // 1) Create booking (UNPAID) first
       const payload: any = {
-        service_id: selected ? selected.id : null,
-        other_therapy: selected ? null : null,
-
-        // ✅ new: link booking to logged in user (nullable for guests)
+        service_id: selected.id,
+        other_therapy: null,
         user_id: userId,
 
         contact_name: name.trim(),
         contact_email: finalEmail,
         contact_phone: finalPhone,
-        
 
-        // save as jsonb (your schema)
         address: address?.trim() ? { line1: address.trim() } : null,
-
         preferred_date: date || null,
         preferred_time: time || null,
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
 
         preferred_location: location,
         notes: note?.trim() || null,
+
+        payment_status: "unpaid",
       };
 
-      const { error } = await supabase
+      const { data: created, error: insErr } = await supabase
         .from("service_bookings")
-        .insert([payload]);
-      if (error) throw error;
+        .insert([payload])
+        .select("id")
+        .single();
 
-      setDone(true);
-      // optionally reset fields
-      // setName(''); setEmail(''); setAddress(''); setDate(''); setTime(''); setNote('');
+      if (insErr) throw insErr;
+
+      const newBookingId = created.id as number;
+      setBookingId(newBookingId);
+
+      // 2) Create Razorpay order (server computes amount)
+      const orderRes = await fetch("/api/service-bookings/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ booking_id: newBookingId }),
+      });
+
+      const orderJson = await orderRes.json();
+      if (!orderRes.ok)
+        throw new Error(orderJson?.error || "Failed to start payment");
+
+      const { razorpay_order_id, key, amount_paise, currency } = orderJson;
+
+      // 3) Open Razorpay checkout
+      const rzp = new window.Razorpay({
+        key,
+        amount: amount_paise,
+        currency: currency || "INR",
+        name: "Chakra Healing",
+        description: selected.title,
+        order_id: razorpay_order_id,
+        prefill: {
+          name: name.trim(),
+          email: finalEmail || "",
+          contact: finalPhone || "",
+        },
+        notes: {
+          booking_id: String(newBookingId),
+        },
+        handler: async function (resp: any) {
+          try {
+            // 4) Verify signature + mark booking paid on server
+            const vr = await fetch("/api/service-bookings/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                booking_id: newBookingId,
+                razorpay_order_id: resp.razorpay_order_id,
+                razorpay_payment_id: resp.razorpay_payment_id,
+                razorpay_signature: resp.razorpay_signature,
+              }),
+            });
+
+            const vj = await vr.json();
+            if (!vr.ok || !vj.ok)
+              throw new Error(vj?.error || "Payment verification failed");
+
+            setDone(true);
+          } catch (e: any) {
+            setPayError(e?.message || "Payment verification failed");
+          } finally {
+            setSubmitting(false);
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            // payment cancelled by user
+            setSubmitting(false);
+          },
+        },
+        theme: { color: "#5B21B6" },
+      });
+
+      rzp.open();
     } catch (err: any) {
-      alert(`Failed to submit booking: ${err.message || err}`);
-    } finally {
+      setPayError(err?.message || "Something went wrong");
       setSubmitting(false);
     }
   };
@@ -218,9 +385,17 @@ export default function BookingForm({ initialServiceSlug }: Props) {
                       className="object-cover"
                     />
                   </div>
+                  {/* <div className="font-medium text-purple-900">
+                    {selected.title}
+                  </div> */}
+
                   <div className="font-medium text-purple-900">
                     {selected.title}
+                    <div className="text-xs text-purple-900/70 mt-0.5">
+                      {inr(selected.price_paise ?? 0)}
+                    </div>
                   </div>
+
                   <button
                     type="button"
                     className="ml-auto text-sm text-purple-700 hover:underline"
@@ -282,8 +457,13 @@ export default function BookingForm({ initialServiceSlug }: Props) {
                       />
                     </div>
                     <div className="text-left">
-                      <div className="text-sm font-medium text-purple-900">
-                        {s.title}
+                      <div className="text-left">
+                        <div className="text-sm font-medium text-purple-900">
+                          {s.title}
+                        </div>
+                        <div className="text-xs text-purple-900/70">
+                          {inr(s.price_paise ?? 0)}
+                        </div>
                       </div>
                     </div>
                   </button>
@@ -320,17 +500,17 @@ export default function BookingForm({ initialServiceSlug }: Props) {
             </div>
           </div>
           <div>
-              <label className="block text-sm font-medium text-purple-900 mb-1">
-                Phome Number
-              </label>
-              <input
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="w-full rounded-xl border border-purple-900/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400"
-                placeholder="+91 xxxxx xxxxx"
-              />
-            </div>
+            <label className="block text-sm font-medium text-purple-900 mb-1">
+              Phome Number
+            </label>
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className="w-full rounded-xl border border-purple-900/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400"
+              placeholder="+91 xxxxx xxxxx"
+            />
+          </div>
 
           <div>
             <label className="block text-sm font-medium text-purple-900 mb-1">
@@ -405,14 +585,24 @@ export default function BookingForm({ initialServiceSlug }: Props) {
             />
           </div>
 
+          {payError ? (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {payError}
+            </div>
+          ) : null}
+
           <button
             type="submit"
-            disabled={submitting || !name}
+            disabled={submitting || !name || !selected}
             className="mt-2 inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-white
                        bg-gradient-to-r from-purple-900 to-purple-700 hover:opacity-95
                        focus:outline-none focus:ring-2 focus:ring-purple-400 disabled:opacity-60"
           >
-            {submitting ? "Booking..." : "Book now"}
+            {submitting
+              ? "Opening payment..."
+              : `Pay Securely with Razorpay • ${inr(
+                  selected?.price_paise ?? 0
+                )}`}
           </button>
 
           {/* note area */}
@@ -456,11 +646,11 @@ export default function BookingForm({ initialServiceSlug }: Props) {
                 Explore more services
               </Link>
               <Link
-                href="/"
+                href="/account#services"
                 className="inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-medium
                            text-purple-900 border border-purple-900/15 hover:bg-purple-50"
               >
-                Go Home
+                Track your booking
               </Link>
             </div>
           </div>

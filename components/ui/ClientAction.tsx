@@ -1,5 +1,7 @@
 "use client";
 
+export const revalidate = 0;
+
 import { useState } from "react";
 import ProductOptions from "@/components/ui/ProductOptions";
 import { Truck, RotateCcw } from "lucide-react";

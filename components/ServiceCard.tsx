@@ -8,9 +8,12 @@ type ServiceCardProps = {
   title: string;
   short_desc?: string | null;
   image: string; // resolved public URL
+  price_paise?: number | null;
 };
 
-export default function ServiceCard({ slug, title, short_desc, image }: ServiceCardProps) {
+
+
+export default function ServiceCard({ slug, title, short_desc, image, price_paise }: ServiceCardProps) {
   return (
     <motion.article
       whileHover={{ y: -4 }}
@@ -45,7 +48,8 @@ export default function ServiceCard({ slug, title, short_desc, image }: ServiceC
                        text-white bg-gradient-to-r from-purple-900 to-purple-700 hover:opacity-95
                        ring-1 ring-purple-900/10 group-hover:scale-[1.01] transition"
           >
-            Book now
+            Book now • ₹{price_paise ? (price_paise/100).toFixed(0) : '0'}
+
           </Link>
         </div>
       </div>

@@ -12,6 +12,7 @@ type Props = {
     short_desc: string;
     long_desc: string;
     image_path: string | null;
+    price_paise?: number | null;
   };
   benefits: string[];
 };
@@ -124,7 +125,7 @@ export default function ServiceDetailClient({ service, benefits }: Props) {
                            text-white bg-[#B18661] hover:opacity-95 transition will-change-transform
                            hover:scale-[1.01]"
               >
-                Book now
+                Book now • ₹{service.price_paise ? (service.price_paise/100).toFixed(0) : '0'}
                 <svg className="w-4 h-4 ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                   <path strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
@@ -202,7 +203,7 @@ export default function ServiceDetailClient({ service, benefits }: Props) {
                        text-white bg-gradient-to-r from-purple-900 to-purple-700 hover:opacity-95
                        transition will-change-transform hover:scale-[1.01]"
           >
-            Book this therapy
+            Book this therapy at • ₹{service.price_paise ? (service.price_paise/100).toFixed(0) : '0'} 
             <svg className="w-5 h-5 ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor">
               <path strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>

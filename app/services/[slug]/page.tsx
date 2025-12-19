@@ -208,6 +208,7 @@ type Service = {
   long_desc: string | null;
   image_path: string | null;
   is_active: boolean;
+  price_paise?: number | null;
 };
 
 type Benefit = { label: string; sort_order: number | null };
@@ -220,7 +221,7 @@ export default async function ServiceDetailPage({
   // main service
   const { data: svc, error } = await supabase
     .from('services')
-    .select('id, slug, title, short_desc, long_desc, image_path, is_active')
+    .select('id, slug, title, short_desc, long_desc, image_path, is_active, price_paise')
     .eq('slug', params.slug)
     .single<Service>();
 
@@ -242,6 +243,7 @@ export default async function ServiceDetailPage({
         short_desc: svc.short_desc ?? '',
         long_desc: svc.long_desc ?? '',
         image_path: svc.image_path,
+        price_paise: svc.price_paise ?? 0,
       }}
       benefits={(benefits ?? []).map((b) => b.label)}
     />
