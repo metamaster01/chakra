@@ -252,9 +252,9 @@ export function SiteNav() {
               >
                 <div className="absolute inset-0 bg-amber-200/20 rounded-full blur-md group-hover:blur-lg transition-all" />
                 <Image 
-                  src="/logo.png" 
+                  src="/logo-chakra.png" 
                   alt="Chakra Healing Center" 
-                  className="w-14 h-14 md:w-16 md:h-16 relative z-10" 
+                  className="w-18 h-18 md:w-20 md:h-20 relative z-10" 
                   width={64} 
                   height={64}
                 />
@@ -415,7 +415,7 @@ function RightDrawer({ open, onClose }: { open: boolean; onClose: () => void }) 
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.2 }}
               >
-                <Image src="/logo.png" alt="Logo" width={40} height={40} className="w-10 h-10" />
+                <Image src="/logo-chakra.png" alt="Logo" width={60} height={60} className="w-20 h-20" />
                 <span className="font-serif text-lg">Menu</span>
               </motion.div>
               

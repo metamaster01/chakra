@@ -194,7 +194,7 @@ export function FooterSection() {
                 className="mb-12"
               >
                 <Image 
-                  src="/logo-2.png" 
+                  src="/logo-chakra.png" 
                   alt="Chakra Logo" 
                   width={150} 
                   height={150} 
