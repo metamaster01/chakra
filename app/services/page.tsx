@@ -13,6 +13,7 @@ type ServiceRow = {
   short_desc: string | null;
   image_path: string | null; // storage key or absolute URL
   is_active: boolean;
+  price_paise: number | null;
 };
 
 const toPublicUrl = (image_path?: string | null) => {
@@ -27,7 +28,7 @@ export default async function ServicesPage() {
 
   const { data, error } = await supabase
     .from('services')
-    .select('id, slug, title, short_desc, image_path, is_active')
+    .select('id, slug, title, short_desc, image_path, is_active, price_paise')
     .eq('is_active', true)
     .order('created_at', { ascending: true });
 
@@ -79,6 +80,7 @@ export default async function ServicesPage() {
               title={s.title}
               short_desc={s.short_desc}
               image={toPublicUrl(s.image_path)}
+              price_paise={s.price_paise}
             />
           ))}
         </div>
