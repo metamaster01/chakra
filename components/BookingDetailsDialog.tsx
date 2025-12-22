@@ -50,7 +50,7 @@ export default function BookingDetailsDialog({
               <h4 className="text-sm font-semibold text-gray-900">Schedule</h4>
               <div className="mt-2 text-sm text-gray-700 space-y-1">
                 <div><span className="text-gray-500">Date:</span> {booking.preferred_date ?? "—"}</div>
-                <div><span className="text-gray-500">Time:</span> {booking.preferred_time ?? "—"}</div>
+                <div><span className="text-gray-500">Time:</span> {booking.preferred_slot ?? "—"}</div>
                 <div><span className="text-gray-500">Timezone:</span> {booking.timezone ?? "—"}</div>
               </div>
             </div>

@@ -12,6 +12,18 @@ declare global {
   }
 }
 
+const TIME_SLOTS = [
+  "10:00 - 11:00",
+  "11:00 - 12:00",
+  "12:00 - 13:00",
+  "13:00 - 14:00",
+  "14:00 - 15:00",
+  "15:00 - 16:00",
+  "16:00 - 17:00",
+  "17:00 - 18:00",
+  "18:00 - 19:00",
+];
+
 const inr = (paise: number) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(
     (paise || 0) / 100
@@ -52,7 +64,18 @@ type Props = {
 export default function BookingForm({ initialServiceSlug }: Props) {
   const supabase = useMemo(() => createClient(), []);
   const [services, setServices] = useState<ServiceRow[]>([]);
-  const [selected, setSelected] = useState<ServiceRow | null>(null);
+  // const [selected, setSelected] = useState<ServiceRow | null>(null);
+  type SelectedItem = { service: ServiceRow; qty: number };
+
+  const [selectedItems, setSelectedItems] = useState<SelectedItem[]>([]);
+  const selectedTotalPaise = useMemo(
+    () =>
+      selectedItems.reduce(
+        (s, it) => s + Number(it.service.price_paise || 0) * it.qty,
+        0
+      ),
+    [selectedItems]
+  );
 
   // form fields
   const [name, setName] = useState("");
@@ -60,7 +83,9 @@ export default function BookingForm({ initialServiceSlug }: Props) {
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState(""); // free text -> will be saved in JSON
   const [date, setDate] = useState(""); // YYYY-MM-DD
-  const [time, setTime] = useState(""); // HH:MM
+  // const [time, setTime] = useState(""); // HH:MM
+  const [slot, setSlot] = useState("");
+
   const [location, setLocation] = useState<"center">("center");
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -97,9 +122,14 @@ export default function BookingForm({ initialServiceSlug }: Props) {
 
       setServices(rows);
 
+      // if (initialServiceSlug) {
+      //   const found = rows.find((s) => s.slug === initialServiceSlug) || null;
+      //   setSelected(found);
+      // }
+
       if (initialServiceSlug) {
-        const found = rows.find((s) => s.slug === initialServiceSlug) || null;
-        setSelected(found);
+        const found = rows.find((s) => s.slug === initialServiceSlug);
+        if (found) setSelectedItems([{ service: found, qty: 1 }]);
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -172,9 +202,9 @@ export default function BookingForm({ initialServiceSlug }: Props) {
     setPayError(null);
 
     try {
-      if (!selected) {
+      if (!selectedItems.length) {
         setSubmitting(false);
-        alert("Please select a therapy.");
+        alert("Please select at least one service.");
         return;
       }
 
@@ -204,7 +234,7 @@ export default function BookingForm({ initialServiceSlug }: Props) {
 
       // 1) Create booking (UNPAID) first
       const payload: any = {
-        service_id: selected.id,
+        service_id: null,
         other_therapy: null,
         user_id: userId,
 
@@ -214,7 +244,9 @@ export default function BookingForm({ initialServiceSlug }: Props) {
 
         address: address?.trim() ? { line1: address.trim() } : null,
         preferred_date: date || null,
-        preferred_time: time || null,
+        // preferred_time: time || null,
+        preferred_slot: slot || null,
+
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
 
         preferred_location: location,
@@ -233,6 +265,27 @@ export default function BookingForm({ initialServiceSlug }: Props) {
 
       const newBookingId = created.id as number;
       setBookingId(newBookingId);
+
+      const itemsPayload = selectedItems.map(({ service, qty }) => ({
+        booking_id: newBookingId,
+        service_id: service.id,
+        title_snapshot: service.title,
+        unit_price_paise: Number(service.price_paise || 0),
+        quantity: qty,
+      }));
+
+      const { error: itemsErr } = await supabase
+        .from("service_booking_items")
+        .insert(itemsPayload);
+
+      if (itemsErr) throw itemsErr;
+
+      const { error: totErr } = await supabase
+        .from("service_bookings")
+        .update({ service_price_paise: selectedTotalPaise })
+        .eq("id", newBookingId);
+
+      if (totErr) throw totErr;
 
       // 2) Create Razorpay order (server computes amount)
       const orderRes = await fetch("/api/service-bookings/order", {
@@ -253,7 +306,7 @@ export default function BookingForm({ initialServiceSlug }: Props) {
         amount: amount_paise,
         currency: currency || "INR",
         name: "Chakra Healing",
-        description: selected.title,
+        description: selectedItems.map((item) => item.service.title).join(", "),
         order_id: razorpay_order_id,
         prefill: {
           name: name.trim(),
@@ -303,6 +356,29 @@ export default function BookingForm({ initialServiceSlug }: Props) {
       setSubmitting(false);
     }
   };
+
+  function addService(s: ServiceRow) {
+    setSelectedItems((prev) => {
+      const idx = prev.findIndex((p) => p.service.id === s.id);
+      if (idx >= 0) {
+        const copy = [...prev];
+        copy[idx] = { ...copy[idx], qty: copy[idx].qty + 1 };
+        return copy;
+      }
+      return [...prev, { service: s, qty: 1 }];
+    });
+  }
+
+  function removeService(serviceId: number) {
+    setSelectedItems((prev) => prev.filter((p) => p.service.id !== serviceId));
+  }
+
+  function setQty(serviceId: number, qty: number) {
+    const safe = Math.max(1, Math.min(99, qty || 1));
+    setSelectedItems((prev) =>
+      prev.map((p) => (p.service.id === serviceId ? { ...p, qty: safe } : p))
+    );
+  }
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-10">
@@ -374,7 +450,7 @@ export default function BookingForm({ initialServiceSlug }: Props) {
             </label>
 
             {/* visible selected capsule */}
-            <div className="flex items-center gap-3">
+            {/* <div className="flex items-center gap-3">
               {selected ? (
                 <>
                   <div className="relative w-10 h-10 overflow-hidden rounded-lg">
@@ -385,9 +461,7 @@ export default function BookingForm({ initialServiceSlug }: Props) {
                       className="object-cover"
                     />
                   </div>
-                  {/* <div className="font-medium text-purple-900">
-                    {selected.title}
-                  </div> */}
+                  
 
                   <div className="font-medium text-purple-900">
                     {selected.title}
@@ -409,6 +483,85 @@ export default function BookingForm({ initialServiceSlug }: Props) {
                   No therapy pre-selected
                 </div>
               )}
+            </div> */}
+
+            <div className="flex flex-col gap-3">
+              {selectedItems.length ? (
+                <div className="space-y-2">
+                  {selectedItems.map(({ service, qty }) => (
+                    <div
+                      key={service.id}
+                      className="flex items-center gap-3 rounded-xl border border-purple-900/10 p-2"
+                    >
+                      <div className="relative w-10 h-10 overflow-hidden rounded-lg shrink-0">
+                        <Image
+                          src={toPublicUrl(service.image_path)}
+                          alt={service.title}
+                          fill
+                          className="object-cover"
+                        />
+                      </div>
+
+                      <div className="min-w-0">
+                        <div className="font-medium text-purple-900 truncate">
+                          {service.title}
+                        </div>
+                        <div className="text-xs text-purple-900/70">
+                          {inr(service.price_paise ?? 0)}
+                        </div>
+                      </div>
+
+                      <div className="ml-auto flex items-center gap-2">
+                        <input
+                          type="number"
+                          min={1}
+                          max={99}
+                          value={qty}
+                          onChange={(e) =>
+                            setQty(service.id, Number(e.target.value))
+                          }
+                          className="w-16 rounded-lg border border-purple-900/10 px-2 py-1 text-sm"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeService(service.id)}
+                          className="text-sm text-red-600 hover:underline"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+
+                  <div className="flex items-center justify-between pt-1">
+                    <div className="text-sm text-purple-900/70">Total</div>
+                    <div className="text-sm font-semibold text-purple-900">
+                      {inr(selectedTotalPaise)}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-sm text-purple-900/70">
+                  No therapy selected yet.
+                </div>
+              )}
+            </div>
+
+            <div className="mt-3 flex items-center justify-between">
+              <div className="text-xs text-purple-900/60">
+                Add multiple services in one booking.
+              </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  const el = document.getElementById("svc-list");
+                  if (el) el.classList.toggle("hidden");
+                }}
+                className="inline-flex items-center rounded-xl border border-purple-900/10 px-3 py-2 text-sm text-purple-900/80 hover:bg-purple-50"
+              >
+                + Add Service
+              </button>
             </div>
 
             {/* Dropdown list (shows thumbnails) */}
@@ -422,7 +575,9 @@ export default function BookingForm({ initialServiceSlug }: Props) {
                 }}
                 className="inline-flex items-center rounded-xl border border-purple-900/10 px-3 py-2 text-sm text-purple-900/80 hover:bg-purple-50"
               >
-                {selected ? "Choose a different therapy" : "Choose a therapy"}
+                {selectedItems
+                  ? "Choose a different therapy"
+                  : "Choose a therapy"}
                 <svg
                   className="w-4 h-4 ml-2"
                   viewBox="0 0 24 24"
@@ -441,8 +596,14 @@ export default function BookingForm({ initialServiceSlug }: Props) {
                   <button
                     key={s.id}
                     type="button"
+                    // onClick={() => {
+                    //   setSelected(s);
+                    //   const el = document.getElementById("svc-list");
+                    //   if (el) el.classList.add("hidden");
+                    // }}
+
                     onClick={() => {
-                      setSelected(s);
+                      addService(s);
                       const el = document.getElementById("svc-list");
                       if (el) el.classList.add("hidden");
                     }}
@@ -538,15 +699,22 @@ export default function BookingForm({ initialServiceSlug }: Props) {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-purple-900 mb-1">
-                Preferred Time
+              <label className="block text-sm font-medium text-purple-900">
+                Preferred Slot
               </label>
-              <input
-                type="time"
-                value={time}
-                onChange={(e) => setTime(e.target.value)}
-                className="w-full rounded-xl border border-purple-900/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400"
-              />
+              <select
+                value={slot}
+                onChange={(e) => setSlot(e.target.value)}
+                required
+                className="mt-1 w-full rounded-xl border border-purple-900/10 px-4 py-2 text-sm focus:ring-2 focus:ring-purple-500"
+              >
+                <option value="">Select a time slot</option>
+                {TIME_SLOTS.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
@@ -593,16 +761,14 @@ export default function BookingForm({ initialServiceSlug }: Props) {
 
           <button
             type="submit"
-            disabled={submitting || !name || !selected}
+            disabled={submitting || !name || selectedItems.length === 0}
             className="mt-2 inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-white
                        bg-gradient-to-r from-purple-900 to-purple-700 hover:opacity-95
                        focus:outline-none focus:ring-2 focus:ring-purple-400 disabled:opacity-60"
           >
             {submitting
               ? "Opening payment..."
-              : `Pay Securely with Razorpay • ${inr(
-                  selected?.price_paise ?? 0
-                )}`}
+              : `Pay Securely with Razorpay • ${inr(selectedTotalPaise)}`}
           </button>
 
           {/* note area */}

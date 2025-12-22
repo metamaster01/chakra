@@ -55,7 +55,8 @@ export type AccountBooking = {
   address: any | null;
 
   preferred_date: string | null; // date
-  preferred_time: string | null; // time
+  // preferred_time: string | null;
+  preferred_slot: string | null;
   timezone: string | null;
   preferred_location: string | null;
 
@@ -98,9 +99,9 @@ function canCancel(b: AccountBooking) {
 }
 
 function prettySchedule(b: AccountBooking) {
-  if (!b.preferred_date && !b.preferred_time) return "—";
+  if (!b.preferred_date && !b.preferred_slot) return "—";
   const d = b.preferred_date ?? "";
-  const t = b.preferred_time ?? "";
+  const t = b.preferred_slot ?? "";
   const tz = b.timezone ? ` (${b.timezone})` : "";
   return `${d}${t ? ` • ${t}` : ""}${tz}`;
 }

@@ -68,7 +68,7 @@ const { data: bookings } = await supabase
     contact_email,
     address,
     preferred_date,
-    preferred_time,
+    preferred_slot,
     timezone,
     preferred_location,
     notes,
