@@ -9,7 +9,7 @@ const supabase = createClient(
 export async function GET() {
   const { data, error } = await supabase
     .from('services')
-    .select('id, slug, title, short_desc, image_path, is_active')
+    .select('id, slug, title, short_desc, image_path, is_active, price_paise')
     .eq('is_active', true)
     .order('created_at', { ascending: true })
     .limit(12);

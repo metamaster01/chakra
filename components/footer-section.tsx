@@ -155,11 +155,11 @@ import Image from "next/image"
 export function FooterSection() {
   const companyLinks = [
     { name: "Home", href: "#" },
-    { name: "About us", href: "#" },
-    { name: "Services", href: "#" },
-    { name: "Products", href: "#" },
-    { name: "Booking", href: "#" },
-    { name: "Contact", href: "#" },
+    { name: "About us", href: "/about" },
+    { name: "Services", href: "/services" },
+    { name: "Products", href: "/products" },
+    { name: "Booking", href: "/booking" },
+    { name: "Contact", href: "/contact" },
   ]
 
   return (

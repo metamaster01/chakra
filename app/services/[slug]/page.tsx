@@ -199,6 +199,12 @@ export const revalidate = false;
 import { notFound } from 'next/navigation';
 import { createServerAnon } from '@/lib/supabase-anon';
 import ServiceDetailClient from './service-detail';
+import { FooterSection } from '@/components/footer-section';
+import { WhyChooseUsSection } from '@/components/why-choose-us';
+import { CallToActionSection } from '@/components/call-to-action-section';
+// import ServiceCard from '@/components/ServiceCard';
+// import ServiceList from '@/components/ServiceList';
+import FeaturedServices from '@/components/ServiceList';
 
 type Service = {
   id: number;
@@ -235,17 +241,26 @@ export default async function ServiceDetailPage({
     .order('sort_order', { ascending: true });
 
   return (
-    <ServiceDetailClient
-      service={{
-        id: svc.id,
-        slug: svc.slug,
-        title: svc.title,
-        short_desc: svc.short_desc ?? '',
-        long_desc: svc.long_desc ?? '',
-        image_path: svc.image_path,
-        price_paise: svc.price_paise ?? 0,
-      }}
-      benefits={(benefits ?? []).map((b) => b.label)}
-    />
+    <div className="min-h-screen bg-white overflow-x-hidden">
+
+
+      <ServiceDetailClient
+        service={{
+          id: svc.id,
+          slug: svc.slug,
+          title: svc.title,
+          short_desc: svc.short_desc ?? '',
+          long_desc: svc.long_desc ?? '',
+          image_path: svc.image_path,
+          price_paise: svc.price_paise ?? 0,
+        }}
+        benefits={(benefits ?? []).map((b) => b.label)}
+      />
+      <WhyChooseUsSection />
+      <FeaturedServices />
+      <CallToActionSection />
+      <FooterSection />
+    </div>
+    
   );
 }

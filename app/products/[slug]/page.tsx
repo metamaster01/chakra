@@ -295,6 +295,8 @@ import { Truck, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 import ClientActions from '@/components/ui/ClientAction'; 
 import { FooterSection } from '@/components/footer-section';
+import FeaturedProducts from '@/components/ProductList';
+import { CallToActionSection } from '@/components/call-to-action-section';
 
 // Next 15: params is async
 type PageProps = { params: Promise<{ slug: string }> };
@@ -392,6 +394,8 @@ export default async function ProductDetailPage({ params }: PageProps) {
         </Tabs>
       </div>
     </main>
+    <FeaturedProducts />
+    <CallToActionSection />
     <FooterSection />
     </div>
   );

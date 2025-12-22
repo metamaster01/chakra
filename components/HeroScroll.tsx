@@ -1864,6 +1864,12 @@ export function MobileHero() {
           whileTap={{ scale: 0.95 }}
           whileHover={{ scale: 1.05 }}
           className="px-8 py-3 bg-gradient-to-r from-amber-200 to-amber-300 text-purple-900 font-semibold rounded-full hover:from-amber-300 hover:to-amber-400 transition-all duration-300 shadow-lg hover:scale-105"
+          // onClick={() => {
+          //   const element = document.getElementById('about-us')
+          //   if (element) {
+          //     element.scrollIntoView({ behavior: 'smooth' })
+          //   }
+          // }}
         >
           Start your journey →
         </motion.button>

@@ -2,6 +2,7 @@
 export const dynamic = 'force-dynamic';
 export const revalidate = false; // keep as boolean/number; page is SERVER (no "use client")
 
+import { CallToActionSection } from '@/components/call-to-action-section';
 import { FooterSection } from '@/components/footer-section';
 import ServiceCard from '@/components/ServiceCard';
 import { createServerAnon } from '@/lib/supabase-anon';
@@ -87,6 +88,7 @@ export default async function ServicesPage() {
       </main>
 
       <div className="mt-10">
+        <CallToActionSection />
         <FooterSection />
       </div>
     </div>

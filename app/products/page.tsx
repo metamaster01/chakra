@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 export const revalidate = 0 // ISR
 
 
+import { CallToActionSection } from '@/components/call-to-action-section'
 import { FooterSection } from '@/components/footer-section'
 import ProductCard from '@/components/ProductCard'
 // import { createServer } from '@/lib/supabase-server'
@@ -43,6 +44,9 @@ export default async function ProductsPage() {
       </div>
     </main>
     <div className='mt-10'>
+
+
+      <CallToActionSection />
 
       <FooterSection />
     </div>

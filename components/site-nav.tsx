@@ -222,7 +222,7 @@ export function SiteNav() {
           transition={{ duration: 1, delay: 0.3 }}
         />
 
-        <div className="relative mx-auto flex max-w-7xl items-center justify-between px-4 md:px-6 py-4 md:py-5">
+        <div className="relative mx-auto flex max-w-7xl items-center justify-between px-4 md:px-6 py-2">
           {/* Background sparkles for first visit */}
           {isFirstVisit && (
             <>

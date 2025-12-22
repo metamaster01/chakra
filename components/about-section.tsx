@@ -5,7 +5,7 @@ import VariableProximityText from "./variable-proximity-text"
 
 export function AboutSection() {
   return (
-    <section className="relative bg-white text-gray-900 px-8 md:px-14 pt-16 pb-10 md:pt-24 md:pb-16">
+    <section id="about-us" className="relative bg-white text-gray-900 px-8 md:px-14 pt-16 pb-10 md:pt-24 md:pb-16">
       <div className="max-w-6xl mx-auto">
         {/* Decorative faint curved lines behind headline */}
         <div className="relative overflow-hidden">
@@ -82,7 +82,7 @@ export function AboutSection() {
             </ScrollReveal>
             <p className="text-gray-600 mb-6">A future where inner peace is a way of life.</p>
             <a
-              href="#"
+              href="/about"
               className="btn-shine inline-flex items-center rounded-full bg-[color:var(--color-secondary)] text-[color:var(--color-secondary-foreground)] px-6 py-2.5 text-sm font-medium transition-all hover:scale-[1.02] hover:bg-[color:var(--color-secondary)]/90"
             >
               Learn more about us

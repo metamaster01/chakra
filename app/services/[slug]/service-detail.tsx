@@ -121,12 +121,12 @@ export default function ServiceDetailClient({ service, benefits }: Props) {
             <motion.div  className="mt-6">
               <Link
                 href={`/booking?service=${encodeURIComponent(service.slug)}`}
-                className="inline-flex items-center rounded-xl px-5 py-2.5 text-sm font-semibold
-                           text-white bg-[#B18661] hover:opacity-95 transition will-change-transform
-                           hover:scale-[1.01]"
+                className="inline-flex items-center justify-center rounded-xl px-8 py-4 text-base font-bold
+                           text-white bg-gradient-to-r from-[#B18661] to-[#9B7555] hover:opacity-90 transition 
+                           will-change-transform hover:scale-105 shadow-lg hover:shadow-xl"
               >
                 Book now • ₹{service.price_paise ? (service.price_paise/100).toFixed(0) : '0'}
-                <svg className="w-4 h-4 ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <svg className="w-5 h-5 ml-3" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                   <path strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
               </Link>
@@ -196,7 +196,7 @@ export default function ServiceDetailClient({ service, benefits }: Props) {
         </section>
 
         {/* Bottom CTA */}
-        <motion.div  className="mt-10 md:mt-14">
+        {/* <motion.div  className="mt-10 md:mt-14">
           <Link
             href={`/booking?service=${encodeURIComponent(service.slug)}`}
             className="inline-flex items-center rounded-xl px-6 py-3 text-sm font-semibold
@@ -208,7 +208,7 @@ export default function ServiceDetailClient({ service, benefits }: Props) {
               <path strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
           </Link>
-        </motion.div>
+        </motion.div> */}
       </main>
 
       

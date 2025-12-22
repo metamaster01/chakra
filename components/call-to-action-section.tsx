@@ -30,7 +30,7 @@ export function CallToActionSection() {
           >
             <Button
               className="bg-amber-100 hover:bg-amber-200 text-gray-900 px-8 py-4 rounded-full text-lg font-medium transition-all duration-300 hover:scale-105 shadow-lg"
-              onClick={() => (window.location.href = "#")}
+              onClick={() => (window.location.href = "/booking") }
             >
               Book Now
             </Button>

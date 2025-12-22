@@ -11,6 +11,7 @@ type Service = {
   title: string;
   short_desc: string | null;
   image_path: string | null; // Supabase storage key or absolute URL
+  price_paise?: number | null;
 };
 
 const imageFromPath = (image_path?: string | null) => {
@@ -21,7 +22,7 @@ const imageFromPath = (image_path?: string | null) => {
   return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/service-images/${image_path}`;
 };
 
-const ServiceCard = ({ slug, title, short_desc, image_path }: Service) => {
+const ServiceCard = ({ slug, title, short_desc, image_path, price_paise }: Service) => {
   return (
     <Link
       href={`/services/${slug}`}
@@ -46,7 +47,7 @@ const ServiceCard = ({ slug, title, short_desc, image_path }: Service) => {
         <div className="flex items-center justify-between mt-auto pt-3 border-t border-purple-100">
           <span className="text-xs text-purple-900/50">Service</span>
           <span className="inline-flex items-center justify-center bg-purple-800 hover:bg-purple-900 text-white px-5 sm:px-6 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 shadow-md hover:shadow-lg group-hover:bg-purple-900">
-            Book now
+            Book now • ₹{price_paise ? (price_paise / 100).toFixed(0) : '0'}
           </span>
         </div>
       </div>
