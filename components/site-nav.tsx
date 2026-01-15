@@ -265,7 +265,7 @@ export function SiteNav() {
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.5 }}
               >
-                Chakra Healing
+                Chakra Therapy
               </motion.span>
             </Link>
           </motion.div>
