@@ -299,7 +299,7 @@ export function FooterSection() {
                   <br />
                   Sector 57, Gurgaon
                 </p>
-                <p className="text-base lg:text-lg">+91 98765 43210</p>
+                <p className="text-base lg:text-lg">+91 92119 67775</p>
               </div>
             </motion.div>
 
