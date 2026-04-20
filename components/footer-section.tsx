@@ -421,11 +421,11 @@ export function FooterSection() {
             </h3>
             <div className="space-y-3 text-white">
               <p className="text-base leading-relaxed">
-                Hong Kong Bazaar,
+                Shop no. - 21 & 22, 1st floor, Hong Kong Bazaar,
                 <br />
-                Sector 57, Gurgaon
+                Sector : 57, Gurgaon 122102
               </p>
-              <p className="text-base">+91 98765 43210</p>
+              <p className="text-base">+91 92119 67775</p>
             </div>
           </motion.div>
 
