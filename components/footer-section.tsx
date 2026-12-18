@@ -217,7 +217,7 @@ export function FooterSection() {
                 
                 {/* Rotating Chakra - Centered */}
                 <motion.div 
-                  className="absolute inset-0 flex items-center justify-center"
+                  className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center"
                   animate={{ rotate: 360 }}
                   transition={{
                     duration: 60,
@@ -225,10 +225,10 @@ export function FooterSection() {
                     ease: "linear"
                   }}
                 >
-                  <div className="absolute w-[580px] h-[580px] lg:w-[580px] lg:h-[580px]">
+                  <div className="relative w-[400px] h-[400px] lg:w-[480px] lg:h-[480px]">
                     <div className="absolute inset-0 bg-gradient-radial from-purple-400/25 via-pink-300/15 to-transparent rounded-full blur-2xl"></div>
                     <Image
-                      src="/chakra-3.png"
+                      src="/chakra.png"
                       alt="Mandala decoration"
                       width={600}
                       height={600}
@@ -247,9 +247,9 @@ export function FooterSection() {
                   />
                 </div> */}
 
-                <div className="relative z-10 flex items-center justify-center translate-x-6 lg:translate-x-10">
+                <div className="relative z-10 flex items-center justify-center">
   <img
-    src="/footer-bg-2.png"
+    src="/hero-2.png"
     alt="Woman in meditation"
     className="w-60 h-auto lg:w-80 object-contain drop-shadow-2xl"
   />
@@ -314,7 +314,7 @@ export function FooterSection() {
               {/* Social Icons */}
               <div className="flex gap-4 mb-8">
                 <a 
-                  href="#" 
+                  href="https://www.facebook.com/share/1AYjXGcQCe/" 
                   className="w-12 h-12 bg-white rounded-full flex items-center justify-center hover:bg-gray-100 transition-all duration-300 hover:scale-110 hover:shadow-lg"
                   aria-label="Facebook"
                 >
@@ -324,7 +324,7 @@ export function FooterSection() {
                 </a>
 
                 <a 
-                  href="#" 
+                  href="https://www.instagram.com/chakratherapy.in?igsh=ZHB6NGVldzdjcHUz" 
                   className="w-12 h-12 bg-white rounded-full flex items-center justify-center hover:bg-gray-100 transition-all duration-300 hover:scale-110 hover:shadow-lg"
                   aria-label="Instagram"
                 >
@@ -333,7 +333,7 @@ export function FooterSection() {
                   </svg>
                 </a>
 
-                <a 
+                {/* <a 
                   href="#" 
                   className="w-12 h-12 bg-white rounded-full flex items-center justify-center hover:bg-gray-100 transition-all duration-300 hover:scale-110 hover:shadow-lg"
                   aria-label="YouTube"
@@ -341,7 +341,7 @@ export function FooterSection() {
                   <svg className="w-6 h-6 text-gray-900" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
                   </svg>
-                </a>
+                </a> */}
               </div>
 
               {/* Connect With Us Text */}

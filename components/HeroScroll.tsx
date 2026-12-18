@@ -1804,6 +1804,7 @@
 
 import React, { useEffect, useRef } from 'react'
 import Image from 'next/image'
+import { useRouter } from 'next/navigation'
 
 import { motion } from 'framer-motion'
 
@@ -1811,6 +1812,8 @@ import { motion } from 'framer-motion'
 
 
 export function MobileHero() {
+  const router = useRouter()
+
   return (
     <section className="block lg:hidden relative min-h-[240vh] bg-gradient-to-br from-purple-950 via-purple-950 to-purple-950 flex flex-col items-center text-center text-white px-6 py-12 overflow-hidden">
       {/*  Chakra continuously rotating behind girl */}
@@ -1838,7 +1841,7 @@ export function MobileHero() {
         transition={{ duration: 0.9, ease: 'easeOut' }}
       >
         <Image
-          src="/hero-img.png"
+          src="/hero-2.png"
           alt="Meditation"
           fill
           className="object-contain drop-shadow-2xl"
@@ -1855,21 +1858,16 @@ export function MobileHero() {
         transition={{ duration: 0.7 }}
       >
         <h1 className="text-4xl font-bold mb-2 font-serif bg-gradient-to-r from-white to-amber-100 bg-clip-text text-transparent">
-          HEAL. ALIGN. AWAKEN.
+          चkra
         </h1>
         <p className="text-lg text-white/90 mb-6">
-          Your sanctuary for peace & holistic healing.
+          Therapies for balancing mind body and soul.
         </p>
         <motion.button
           whileTap={{ scale: 0.95 }}
           whileHover={{ scale: 1.05 }}
+          onClick={() => router.push('/services')}
           className="px-8 py-3 bg-gradient-to-r from-amber-200 to-amber-300 text-purple-900 font-semibold rounded-full hover:from-amber-300 hover:to-amber-400 transition-all duration-300 shadow-lg hover:scale-105"
-          // onClick={() => {
-          //   const element = document.getElementById('about-us')
-          //   if (element) {
-          //     element.scrollIntoView({ behavior: 'smooth' })
-          //   }
-          // }}
         >
           Start your journey →
         </motion.button>
@@ -1945,6 +1943,7 @@ export function MobileHero() {
 
 
 export default function ChakraHeroScroll() {
+  const router = useRouter()
   const containerRef = useRef<HTMLDivElement>(null)
   const pinSectionRef = useRef<HTMLDivElement>(null)
   const imageWrapperRef = useRef<HTMLDivElement>(null)
@@ -2093,20 +2092,24 @@ export default function ChakraHeroScroll() {
             ref={phase1ContentRef}
             className="absolute left-8 lg:left-46 top-1/2 -translate-y-1/2 max-w-lg text-white z-20"
           >
-            <h1 className="text-5xl lg:text-7xl font-bold leading-tight mb-6 font-serif bg-gradient-to-r from-white to-amber-100 bg-clip-text text-transparent">
-              HEAL. ALIGN.
-              <br />
-              AWAKEN.
+            <h1 className="text-5xl lg:text-7xl font-bold leading-tight mb-4 font-serif bg-gradient-to-r from-white to-amber-100 bg-clip-text text-transparent">
+              <span lang="hi" aria-label="Cha">च</span>
+              <span aria-hidden="true">kra</span>
+              <span className="sr-only">Chakra</span>
+              
             </h1>
             <p className="text-lg lg:text-xl text-white/90 mb-8 leading-relaxed">
-              Your sanctuary for peace & holistic healing.
+              Therapies for balancing mind body and soul.
             </p>
-            <button className="px-8 py-4 bg-gradient-to-r from-amber-200 to-amber-300 text-purple-900 font-semibold rounded-full hover:from-amber-300 hover:to-amber-400 transition-all duration-300 shadow-xl hover:shadow-2xl hover:shadow-amber-300/30 transform hover:scale-105">
+            <button
+              onClick={() => router.push('/services')}
+              className="px-8 py-4 bg-gradient-to-r from-amber-200 to-amber-300 text-purple-900 font-semibold rounded-full hover:from-amber-300 hover:to-amber-400 transition-all duration-300 shadow-xl hover:shadow-2xl hover:shadow-amber-300/30 transform hover:scale-105"
+            >
               Start your journey →
             </button>
             <div className="mt-12 space-y-3">
               <div className="text-2xl font-bold bg-gradient-to-r from-amber-200 to-white bg-clip-text text-transparent">
-                100k Happy Customers
+                10k+ Happy Customers
               </div>
               <p className="text-white/80 leading-relaxed max-w-md text-base">
                 Chakra healing restores harmony, clarity, and emotional strength.
@@ -2156,7 +2159,10 @@ export default function ChakraHeroScroll() {
             <p className="text-base lg:text-xl text-white/90 mb-5">
               Your Sanctuary For Peace & Holistic Healing
             </p>
-            <button className="px-10 py-3 bg-gradient-to-r from-white to-amber-100 text-purple-900 font-bold rounded-full hover:from-amber-200 hover:to-amber-300 transition-all duration-300 shadow-2xl hover:shadow-amber-300/40 transform hover:scale-105">
+            <button
+              onClick={() => router.push('/services')}
+              className="px-10 py-3 bg-gradient-to-r from-white to-amber-100 text-purple-900 font-bold rounded-full hover:from-amber-200 hover:to-amber-300 transition-all duration-300 shadow-2xl hover:shadow-amber-300/40 transform hover:scale-105"
+            >
               Start your journey →
             </button>
           </div>
@@ -2170,12 +2176,12 @@ export default function ChakraHeroScroll() {
             className="absolute right-0 lg:right-40 top-1/2   -translate-y-1/2 w-[360px] h-[450px] lg:w-[400px] lg:h-[500px] z-10"
           >
             {/* Rotating Chakra Background */}
-            <div ref={chakraRef} className="absolute inset-0 flex items-center justify-center -z-10">
+            <div ref={chakraRef} className="absolute -inset-[28%] flex items-center justify-center -z-10">
               <Image
                 src="/chakra.png"
                 alt="Chakra"
-                width={750}
-                height={750}
+                width={950}
+                height={950}
                 className="w-full h-full object-contain opacity-80"
                 priority
               />
@@ -2183,7 +2189,7 @@ export default function ChakraHeroScroll() {
             {/* Meditation Girl Image */}
             <div className="relative w-full h-full">
               <Image 
-                src="/hero-img.png" 
+                src="/hero-2.png" 
                 alt="Meditation" 
                 fill 
                 className="object-contain drop-shadow-2xl" 

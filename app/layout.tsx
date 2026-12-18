@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { Suspense } from "react";
 import "./globals.css";
 import { SiteNav } from "@/components/site-nav";
+import MarketingPopup from "@/components/marketings/MarketingPopUp";
 
 const amita = Amita({
   subsets: ['latin'],
@@ -70,6 +71,7 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <SiteNav />
           {children}
+          <MarketingPopup />
         </Suspense>
         <Analytics />
       </body>

@@ -642,7 +642,7 @@ const FeaturedProducts = () => {
             Our Products
           </h2>
           <p className="text-base sm:text-xl text-purple-900/70 font-light">
-            Sacred Tools For Healing, Energy, And Balance.
+            Doorway to Calmness.
           </p>
         </div>
 
