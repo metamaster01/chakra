@@ -1846,6 +1846,7 @@ export function MobileHero() {
           fill
           className="object-contain drop-shadow-2xl"
           priority
+          unoptimized
         />
       </motion.div>
 
@@ -2194,6 +2195,7 @@ export default function ChakraHeroScroll() {
                 fill 
                 className="object-contain drop-shadow-2xl" 
                 priority 
+                unoptimized
               />
             </div>
           </div>
