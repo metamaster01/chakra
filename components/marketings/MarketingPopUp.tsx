@@ -282,7 +282,7 @@ export default function MarketingPopup({
   } as React.CSSProperties;
 
   // Brand logo: a per-popup override from the DB, otherwise the site logo
-  const logo = popup.logo_url || '/logo.png';
+  const logo = popup.logo_url || '/hero-2.png';
 
   return (
     <>

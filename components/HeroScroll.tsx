@@ -1859,7 +1859,7 @@ export function MobileHero() {
         transition={{ duration: 0.7 }}
       >
         <h1 className="text-4xl font-bold mb-2 font-serif bg-gradient-to-r from-white to-amber-100 bg-clip-text text-transparent">
-          चkra
+          च kra
         </h1>
         <p className="text-lg text-white/90 mb-6">
           Therapies for balancing mind body and soul.
@@ -2095,7 +2095,7 @@ export default function ChakraHeroScroll() {
           >
             <h1 className="text-5xl lg:text-7xl font-bold leading-tight mb-4 font-serif bg-gradient-to-r from-white to-amber-100 bg-clip-text text-transparent">
               <span lang="hi" aria-label="Cha">च</span>
-              <span aria-hidden="true">kra</span>
+              <span aria-hidden="true"> kra</span>
               <span className="sr-only">Chakra</span>
               
             </h1>
